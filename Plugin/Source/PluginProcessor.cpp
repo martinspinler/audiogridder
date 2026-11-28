@@ -92,15 +92,7 @@ PluginProcessor::PluginProcessor(AudioProcessor::WrapperType wt)
         addParameter(pparam);
     }
 
-#if JucePlugin_IsSynth
-    // activate main outs per default
-    for (int c = 0; c < getMainBusNumOutputChannels(); c++) {
-        m_activeChannels.setOutputActive(c);
-    }
-#elif !JucePlugin_IsMidiEffect
-    // activate all input/output channels per default
-    m_activeChannels.setRangeActive();
-#endif
+    setDefaultActiveChannels();
 
     m_channelMapper.setLogTagSource(this);
 
@@ -587,18 +579,30 @@ Array<std::pair<short, short>> PluginProcessor::getAUChannelInfo() const {
 #endif
 }
 
-void PluginProcessor::numChannelsChanged() {
-    traceScope();
+void PluginProcessor::setDefaultActiveChannels() {
 #if JucePlugin_IsSynth
-    // activate main outs per default
+    // activate main outs per default, but at least two channels: some hosts (e.g. REAPER/VST3) negotiate a mono
+    // main bus, which would leave only the left channel of a stereo instrument active
     m_activeChannels.setOutputRangeActive(false);
-    for (int c = 0; c < getMainBusNumOutputChannels(); c++) {
+    int numOut = jmin(jmax(2, getMainBusNumOutputChannels()), getTotalNumOutputChannels());
+    for (int c = 0; c < numOut; c++) {
         m_activeChannels.setOutputActive(c);
     }
 #elif !JucePlugin_IsMidiEffect
     // activate all input/output channels per default
     m_activeChannels.setRangeActive();
 #endif
+}
+
+void PluginProcessor::numChannelsChanged() {
+    traceScope();
+    // keep the channels selected by the user or restored from the host's saved state, the host calls this on every
+    // bus layout change (e.g. after loading a project or when switching to offline rendering)
+    if (m_activeChannelsCustom) {
+        logln("numChannelsChanged: keeping custom active channels " << String::toHexString((int64)m_activeChannels.toInt()));
+        return;
+    }
+    setDefaultActiveChannels();
 }
 
 int PluginProcessor::getCustomBlockSize() const {
@@ -968,6 +972,7 @@ bool PluginProcessor::setState(const json& j) {
 
     if (jsonHasValue(j, "ActiveChannels")) {
         m_activeChannels = jsonGetValue(j, "ActiveChannels", (uint64)3);
+        m_activeChannelsCustom = true;
         m_channelMapper.createPluginMapping(m_activeChannels);
     }
 

@@ -1067,7 +1067,7 @@ void PluginEditor::showSettingsMenu() {
                              [this, ch, isInput] {
                                  m_processor.getActiveChannels().setActive(
                                      ch, isInput, !m_processor.getActiveChannels().isActive(ch, isInput));
-                                 m_processor.updateChannelMapping();
+                                 m_processor.activeChannelsChangedByUser();
                                  m_processor.getClient().reconnect();
                              });
                 ch++;
@@ -1089,7 +1089,7 @@ void PluginEditor::showSettingsMenu() {
                     for (size_t i = 0; i < numChannels; i++) {
                         m_processor.getActiveChannels().setActive(ch + i, isInput, !allActive);
                     }
-                    m_processor.updateChannelMapping();
+                    m_processor.activeChannelsChangedByUser();
                     m_processor.getClient().reconnect();
                 });
 
@@ -1101,7 +1101,7 @@ void PluginEditor::showSettingsMenu() {
                                  [this, ch, i, isInput] {
                                      m_processor.getActiveChannels().setActive(
                                          ch + i, isInput, !m_processor.getActiveChannels().isActive(ch + i, isInput));
-                                     m_processor.updateChannelMapping();
+                                     m_processor.activeChannelsChangedByUser();
                                      m_processor.getClient().reconnect();
                                  });
                 }
@@ -1120,7 +1120,7 @@ void PluginEditor::showSettingsMenu() {
     if (m_processor.getBusCount(false) > 1) {
         subm.addItem("Enable all channels...", [this] {
             m_processor.getActiveChannels().setOutputRangeActive(true);
-            m_processor.updateChannelMapping();
+            m_processor.activeChannelsChangedByUser();
             m_processor.getClient().reconnect();
         });
         subm.addItem("Enable Main channels only...", [this] {
@@ -1128,7 +1128,7 @@ void PluginEditor::showSettingsMenu() {
             for (int c = 0; c < m_processor.getMainBusNumOutputChannels(); c++) {
                 m_processor.getActiveChannels().setOutputActive(c);
             }
-            m_processor.updateChannelMapping();
+            m_processor.activeChannelsChangedByUser();
             m_processor.getClient().reconnect();
         });
         subm.addSeparator();
@@ -1143,12 +1143,12 @@ void PluginEditor::showSettingsMenu() {
     subm.addSectionHeader("Inputs");
     subm.addItem("Enable all channels...", [this] {
         m_processor.getActiveChannels().setInputRangeActive(true);
-        m_processor.updateChannelMapping();
+        m_processor.activeChannelsChangedByUser();
         m_processor.getClient().reconnect();
     });
     subm.addItem("Disable all channels...", [this] {
         m_processor.getActiveChannels().setInputRangeActive(false);
-        m_processor.updateChannelMapping();
+        m_processor.activeChannelsChangedByUser();
         m_processor.getClient().reconnect();
     });
     subm.addSeparator();
@@ -1160,12 +1160,12 @@ void PluginEditor::showSettingsMenu() {
     subm.addSectionHeader("Outputs");
     subm.addItem("Enable all channels...", [this] {
         m_processor.getActiveChannels().setOutputRangeActive(true);
-        m_processor.updateChannelMapping();
+        m_processor.activeChannelsChangedByUser();
         m_processor.getClient().reconnect();
     });
     subm.addItem("Disable all channels...", [this] {
         m_processor.getActiveChannels().setOutputRangeActive(false);
-        m_processor.updateChannelMapping();
+        m_processor.activeChannelsChangedByUser();
         m_processor.getClient().reconnect();
     });
     subm.addSeparator();

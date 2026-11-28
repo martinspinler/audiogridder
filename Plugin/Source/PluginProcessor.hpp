@@ -275,6 +275,15 @@ class PluginProcessor : public AudioProcessor, public AudioProcessorParameter::L
         m_channelMapper.print();
     }
 
+    // The user (editor menu) or a restored state defined the active channels, don't reset them to defaults when
+    // the host changes the bus layout.
+    void activeChannelsChangedByUser() {
+        m_activeChannelsCustom = true;
+        updateChannelMapping();
+    }
+
+    void setDefaultActiveChannels();
+
     int getNumOfLoadedPlugins() { return (int)m_loadedPluginsCount; }
 
     LoadedPlugin& getLoadedPlugin(int idx) {
@@ -538,6 +547,7 @@ class PluginProcessor : public AudioProcessor, public AudioProcessorParameter::L
     SyncRemoteMode m_syncRemote = SYNC_WITH_EDITOR;
 
     ChannelSet m_activeChannels;
+    bool m_activeChannelsCustom = false;
     ChannelMapper m_channelMapper;
 
     bool m_activeMidiNotes[128];
